@@ -154,9 +154,10 @@ file), reclaim it any time with `ebl clean --all` — see
 ```bash
 ebl create . myapp    # (optional) scaffold a brand-new Expo app, on this machine
 
-ebl setup     # checks/installs Docker, pulls the runner/orchestrator/web images
+ebl setup     # checks/installs Docker, pulls the runner image (CLI stays lite)
 ebl config    # interactive: your projects folder, Expo token, ports
-ebl start     # runs the orchestrator + web GUI as containers, prints the GUI link
+ebl start --gui   # optional: runs the orchestrator + web GUI as containers, prints the GUI link
+                  # (first run asks before downloading the extra ~185 MB of GUI images)
 
 cd /path/to/your/expo/app
 ebl build .              # debug-signed APK, auto engine
@@ -252,11 +253,11 @@ for why that matters.
 | `ebl create <path> <name>` | Scaffolds a brand-new Expo app via `npx create-expo-app`, directly on this machine (no Docker) — see below. |
 | `ebl setup` | One-time: checks Docker is installed and running (offers to install it via the official convenience script if not — asks first, needs sudo), then pulls the runner/orchestrator/web images. |
 | `ebl config` | Interactive wizard: projects folder (for the GUI's directory browser), a default Expo access token plus optional per-account tokens (see [Multiple Expo accounts](#multiple-expo-accounts) below), orchestrator/web ports. Saved to `~/.config/ebl/config.json`; secrets encrypted at rest (see [Security notes](#security-notes)). Re-run any time to change a value. |
-| `ebl start` | Runs the orchestrator + web GUI as Docker containers (pulling images if needed), waits for both to report healthy, prints the GUI URL. No docker-compose.yml or git checkout needed. |
+| `ebl start --gui` | Optional. Runs the orchestrator + web GUI as Docker containers. The GUI images are never downloaded by `ebl setup`/`ebl build`; the first `--gui` run warns about the extra download (~185 MB compressed) and asks for confirmation before pulling them. Waits for both to report healthy, waits for both to report healthy, prints the GUI URL. No docker-compose.yml or git checkout needed. |
 | `ebl stop` | Stops and removes those two containers. Build history/keystores live in a separate volume and are preserved. |
 | `ebl build [path] [options]` | Builds an Expo project. Works completely standalone — see below. |
-| `ebl update` | Force-refreshes the runner/orchestrator/web images right now, unconditionally. `ebl build`/`ebl start` already pull on every run, but that only ever transfers layers that changed upstream — it can't fix an image whose published tag was itself built from a stale layer cache. `ebl update` always re-pulls all three, and for the runner image specifically, rebuilds it from scratch (Docker's build cache fully disabled) if pulling isn't possible at all. |
-| `ebl clean [--all]` | Removes ebl's own stopped build containers (leftovers from an interrupted/crashed build). With `--all`, also removes the shared Gradle/npm cache volumes and the runner/orchestrator/web images — the next `ebl build`/`ebl setup` just re-pulls/re-creates whatever it needs, so this is safe, just slower on the next run. Refuses `--all` while a build is currently running. |
+| `ebl update` | Force-refreshes the runner image right now, unconditionally (and the GUI images too, but only if you already downloaded them). `ebl build`/`ebl start` already pull on every run, but that only ever transfers layers that changed upstream — it can't fix an image whose published tag was itself built from a stale layer cache. `ebl update` always re-pulls, and for the runner image specifically, rebuilds it from scratch (Docker's build cache fully disabled) if pulling isn't possible at all. |
+| `ebl clean [--all]` | Removes ebl's own stopped build containers (leftovers from an interrupted/crashed build). With `--all`, also frees everything else ebl left behind: the GUI containers + `ebl-network` (if `ebl start --gui` was used), the shared Gradle/npm cache volumes, **every** runner/orchestrator/web image of any tag (previous versions included, not just `:latest`), and — after asking — dangling untagged images (what an old image becomes once a newer one is pulled over its tag; `-y` answers yes). Prints how much disk it reclaimed. GUI build history/keystores are kept unless you add `--include-gui-data` (asks first, irreversible). Safe — the next `ebl build`/`ebl setup` just re-pulls what it needs. Refuses `--all` while a build is running. `ebl update` also now deletes the image it replaces. |
 | `ebl completion <shell>` | Prints a shell completion script to stdout for `bash`, `zsh`, `fish`, or `powershell` — completes subcommands, flags, and the small enum-valued ones (`--artifact`, `--engine`). See [Shell completions](#shell-completions) below. |
 
 Run `ebl <command> --help` for the full option list of any command.

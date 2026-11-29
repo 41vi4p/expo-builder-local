@@ -3,6 +3,46 @@
 Version history for the orchestrator + GUI (versioned together - see
 [../CLAUDE.md](../CLAUDE.md#-version-management)). Most recent first.
 
+## v0.30.0 - CLI: Go vulnerability fixes, and `ebl clean --all` really frees the space
+
+**Date:** 2026-11-30
+**Type:** Security
+
+- **Go vulnerabilities:** `govulncheck` reported 46 stdlib vulns (old toolchain) plus
+  `golang.org/x/sys` GO-2026-5024. Bumped `go` 1.22 -> 1.26.0 with `toolchain go1.26.11`
+  (CI's `setup-go` honors it; fixes the last net/http + crypto/x509 findings),
+  `x/sys` 0.28 -> 0.50, `x/term` 0.27 -> 0.48, `go-winio` 0.6.2 -> 0.6.4.
+  `govulncheck ./...` now reports nothing (linux + windows). Arch `makedepends` -> `go>=1.26`.
+- **`ebl clean --all`** now also: removes the GUI containers (`ebl-web`/`ebl-orchestrator`)
+  and `ebl-network`; removes the runner/orchestrator/web images by *repository*, so
+  previous versions' tags go too (previously only the current `:latest`); offers to
+  remove dangling untagged images (old versions orphaned by a re-pull; `-y` skips the
+  prompt); prints reclaimed space. New `--include-gui-data` deletes the GUI data
+  volume (history/keystores) after confirmation - never touched otherwise.
+- **`ebl update`** deletes the image each pull replaced instead of leaving it dangling.
+
+**Files modified:** `cli/go.mod`, `cli/go.sum`, `cli/internal/dockerapi/cleanup.go`, `cli/internal/commands/clean.go`, `update.go`, tests, `packaging/arch/PKGBUILD`, `README.md`
+
+## v0.29.0 - CLI stays lite: GUI images only on `ebl start --gui`, after confirmation
+
+**Date:** 2026-11-30
+**Type:** Feature
+
+CLI-only users no longer download the orchestrator/web GUI images at all.
+
+- `ebl setup` pulls only the runner image (previously also orchestrator + web).
+- `ebl start` now requires `--gui`; without it, it prints a hint and exits 1 without
+  touching Docker. Unknown options exit 2.
+- With `--gui`, if either GUI image isn't cached locally, the CLI shows the extra
+  download size (~185 MB compressed) and asks for confirmation (default No) before
+  pulling anything; declining downloads nothing. If already cached, the existing
+  "check for a newer image?" prompt applies.
+- `ebl update` refreshes the GUI images only if they're already on the machine.
+- **Breaking-ish:** scripts that ran plain `ebl start` must now pass `--gui`.
+- Shell completion scripts are unchanged (`--gui` isn't completed yet).
+
+**Files modified:** `cli/internal/commands/start.go`, `setup.go`, `update.go`, `config.go`, `start_test.go`, `cli/cmd/ebl/main.go`, `README.md`
+
 ## v0.28.5 - Security: patch npm audit vulnerabilities in GUI and landing page
 
 **Date:** 2026-11-30

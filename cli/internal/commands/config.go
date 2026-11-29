@@ -157,6 +157,6 @@ func RunConfig(args []string) int {
 	fmt.Println("  Per-account tokens:   " + tokenSummary)
 	fmt.Printf("  Orchestrator port:    %d\n", cfg.OrchestratorPort)
 	fmt.Printf("  Web GUI port:         %d\n\n", cfg.WebPort)
-	fmt.Println("Next: " + color.Cyan("ebl start"))
+	fmt.Println("Next: " + color.Cyan("ebl build .") + " from a project folder (or " + color.Cyan("ebl start --gui") + " for the optional web GUI)")
 	return 0
 }

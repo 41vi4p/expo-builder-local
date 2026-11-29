@@ -13,7 +13,7 @@
 # Remember to regenerate .SRCINFO (`makepkg --printsrcinfo > .SRCINFO`) any time
 # this file changes.
 pkgname=ebl
-pkgver=0.28.5
+pkgver=0.30.0
 pkgrel=1
 pkgdesc="Build managed Expo projects into signed Android APK/AABs in a disposable Docker container"
 # Matches every other release artifact in this repo (CI, the .deb, the Windows
@@ -22,7 +22,7 @@ arch=('x86_64')
 url="https://github.com/41vi4p/expo-builder-local"
 license=('GPL3')
 depends=()
-makedepends=('go')
+makedepends=('go>=1.26')
 optdepends=('docker: required at runtime to actually run builds')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 # Real checksum of the tag archive, computed by hand after tagging (there's no

@@ -4,9 +4,9 @@
 // Subcommands:
 //
 //	ebl create   scaffold a brand-new Expo app (npx create-expo-app, on this machine)
-//	ebl setup    one-time: install/verify Docker, pull images
+//	ebl setup    one-time: install/verify Docker, pull the runner image
 //	ebl config   interactive wizard: projects folder, Expo token, ports
-//	ebl start    run the orchestrator + web GUI as Docker containers
+//	ebl start --gui   run the optional web GUI (extra download, asks first)
 //	ebl stop     stop them
 //	ebl build    build a project into a signed APK/AAB (works standalone — no
 //	             setup/config/start required at all)
@@ -77,9 +77,9 @@ disposable Docker container, with an optional web GUI.
 
 Commands:
   create    Scaffold a brand-new Expo app (npx create-expo-app, on this machine)
-  setup     One-time: check/install Docker, pull images
+  setup     One-time: check/install Docker, pull the runner image
   config    Interactive wizard: projects folder, Expo token, ports
-  start     Run the orchestrator + web GUI (as Docker containers)
+  start     Run the optional web GUI: ebl start --gui (extra download, asks first)
   stop      Stop the orchestrator + web GUI
   build     Build a project - works standalone, no setup/config/start required
   update    Force-refresh the runner/orchestrator/web images right now

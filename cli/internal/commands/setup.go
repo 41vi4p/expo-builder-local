@@ -17,8 +17,10 @@ import (
 
 const setupUsageWindows = `ebl setup
 
-One-time setup: makes sure Docker Desktop is reachable, then pulls the runner/
-orchestrator/web images so ` + "`ebl build`/`ebl start`" + ` are ready to go immediately.
+One-time setup: makes sure Docker Desktop is reachable, then pulls the runner image
+so ` + "`ebl build`" + ` is ready to go immediately. The optional web GUI's images are
+not downloaded here - ` + "`ebl start --gui`" + ` offers them (with a size warning) if you
+ever want the GUI.
 
 Options:
   -h, --help   Show this help
@@ -29,8 +31,9 @@ const setupUsagePOSIX = `ebl setup
 One-time setup: makes sure Docker is installed and running, offers to install it if
 not (official convenience script, requires sudo - also enables+starts the systemd
 service and adds you to the docker group, which the script alone doesn't do), then
-pulls the runner/orchestrator/web images so ` + "`ebl build`/`ebl start`" + ` are ready to go
-immediately.
+pulls the runner image so ` + "`ebl build`" + ` is ready to go immediately. The optional web
+GUI's images are not downloaded here - ` + "`ebl start --gui`" + ` offers them (with a size
+warning) if you ever want the GUI.
 
 Options:
   -h, --help   Show this help
@@ -150,9 +153,9 @@ func RunSetup(args []string) int {
 		cfg = config.New()
 	}
 
-	fmt.Println(color.Bold("Pulling images..."))
+	fmt.Println(color.Bold("Pulling the runner image..."))
 	anyFailed := false
-	for _, tag := range []string{cfg.RunnerImage(), cfg.OrchestratorImage(), cfg.WebImage()} {
+	for _, tag := range []string{cfg.RunnerImage()} {
 		fmt.Println(color.Dim("Pulling " + tag + "..."))
 		progress := pullprogress.New(os.Stdout)
 		err := docker.PullImage(ctx, tag, func(e dockerapi.PullEvent) {
@@ -160,9 +163,8 @@ func RunSetup(args []string) int {
 		})
 		if err != nil {
 			fmt.Println(color.Yellow("Could not pull " + tag + ": " + err.Error()))
-			fmt.Println(color.Dim("(Not published yet? `ebl build`/`ebl start` will build the runner image locally " +
-				"the first time it's needed; the orchestrator/web images must exist somewhere for " +
-				"`ebl start` to work.)"))
+			fmt.Println(color.Dim("(Not published yet? `ebl build` will build the runner image locally " +
+				"the first time it's needed.)"))
 			anyFailed = true
 		}
 	}
@@ -175,12 +177,13 @@ func RunSetup(args []string) int {
 
 	fmt.Println()
 	if anyFailed {
-		fmt.Println(color.Yellow("Setup finished with some images not pulled (see above)."))
+		fmt.Println(color.Yellow("Setup finished with the runner image not pulled (see above)."))
 	} else {
 		fmt.Println(color.Green(color.Bold("Setup complete.")))
 	}
 	fmt.Println("Next: " + color.Cyan("ebl config") + " to set your projects folder and Expo token, then " +
-		color.Cyan("ebl start") + ".")
+		color.Cyan("ebl build .") + " from a project folder. (Want the web GUI? " +
+		color.Cyan("ebl start --gui") + " - optional, extra download.)")
 	if anyFailed {
 		return 1
 	}

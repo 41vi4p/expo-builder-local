@@ -14,14 +14,16 @@ import (
 
 const updateUsage = `ebl update [options]
 
-Force-refreshes the runner/orchestrator/web images right now, unconditionally.
+Force-refreshes the runner image right now, unconditionally. The optional GUI's
+orchestrator/web images are refreshed too, but only if you've already downloaded
+them (via ` + "`ebl start --gui`" + `) - this never pulls them for the first time.
 
-` + "`ebl build`/`ebl start`" + ` already pull on every run, but a plain pull only ever
+` + "`ebl build`/`ebl start --gui`" + ` already pull on every run, but a plain pull only ever
 transfers layers that actually changed upstream - it can't fix an image whose
 published tag itself was built from a stale Docker layer cache (e.g. eas-cli
 inside the runner image resolving "latest" once, then every later build/publish
 of that same layer silently reusing that old resolution). ` + "`ebl update`" + ` is for
-when you want to be certain right now: it always re-pulls all three images, and
+when you want to be certain right now: it always re-pulls the image(s), and
 for the runner image specifically, if pulling isn't possible at all (offline, or
 a custom --runner-image that was never published), it rebuilds it from the
 bundled context with Docker's build cache fully disabled (nocache + a forced
@@ -43,7 +45,20 @@ Options:
 // PrintUpdateUsage prints `ebl update`'s help text.
 func PrintUpdateUsage() { fmt.Print(updateUsage) }
 
+// removeReplacedImage deletes the previous image a tag pointed at once a pull
+// moved the tag to a new one - otherwise it lingers as a dangling image and
+// silently eats disk. Best-effort: still in use by a container -> left alone.
+func removeReplacedImage(ctx context.Context, docker *dockerapi.Client, tag, oldID string) {
+	if oldID == "" || oldID == docker.ImageID(ctx, tag) {
+		return
+	}
+	if err := docker.RemoveImageByID(ctx, oldID); err == nil {
+		fmt.Println(color.Dim("  Removed the previous " + tag + " image to free disk space."))
+	}
+}
+
 func pullFresh(ctx context.Context, docker *dockerapi.Client, tag, friendlyName string) bool {
+	oldID := docker.ImageID(ctx, tag)
 	fmt.Println(color.Dim("Pulling " + friendlyName + " image (" + tag + ")..."))
 	progress := pullprogress.New(os.Stdout)
 	err := docker.PullImage(ctx, tag, func(e dockerapi.PullEvent) {
@@ -53,6 +68,7 @@ func pullFresh(ctx context.Context, docker *dockerapi.Client, tag, friendlyName 
 		fmt.Println(color.Yellow("  Pull failed: " + err.Error()))
 		return false
 	}
+	removeReplacedImage(ctx, docker, tag, oldID)
 	return true
 }
 
@@ -143,20 +159,24 @@ func RunUpdate(args []string) int {
 		}
 	}
 
-	fmt.Println()
-	fmt.Println(color.Bold("Updating the orchestrator image..."))
-	if !pullFresh(ctx, docker, orchestratorImage, "orchestrator") {
-		fmt.Println(color.Dim("No local-build fallback for this one - it's meant to be pre-published. Build it " +
-			"from this repo checkout (`docker compose build orchestrator`) if you need it locally."))
-		anyFailed = true
+	// GUI images are optional: only refresh ones the user already downloaded.
+	if cached, _ := docker.ImageExists(ctx, orchestratorImage); cached {
+		fmt.Println()
+		fmt.Println(color.Bold("Updating the orchestrator image..."))
+		if !pullFresh(ctx, docker, orchestratorImage, "orchestrator") {
+			fmt.Println(color.Dim("No local-build fallback for this one - it's meant to be pre-published. Build it " +
+				"from this repo checkout (`docker compose build orchestrator`) if you need it locally."))
+			anyFailed = true
+		}
 	}
-
-	fmt.Println()
-	fmt.Println(color.Bold("Updating the web image..."))
-	if !pullFresh(ctx, docker, webImage, "web") {
-		fmt.Println(color.Dim("No local-build fallback for this one either - build it from this repo checkout " +
-			"(`docker compose build web`) if you need it locally."))
-		anyFailed = true
+	if cached, _ := docker.ImageExists(ctx, webImage); cached {
+		fmt.Println()
+		fmt.Println(color.Bold("Updating the web image..."))
+		if !pullFresh(ctx, docker, webImage, "web") {
+			fmt.Println(color.Dim("No local-build fallback for this one either - build it from this repo checkout " +
+				"(`docker compose build web`) if you need it locally."))
+			anyFailed = true
+		}
 	}
 
 	fmt.Println()
@@ -166,8 +186,8 @@ func RunUpdate(args []string) int {
 		fmt.Println(color.Green(color.Bold("All images up to date.")))
 	}
 	fmt.Println("Run " + color.Cyan("ebl clean --all") + " to reclaim disk space from the images just " +
-		"replaced. If `ebl start` is currently running, re-run it to pick up the refreshed " +
-		"orchestrator/web images.")
+		"replaced. If `ebl start` is currently running, re-run it to pick up any refreshed " +
+		"GUI images.")
 	if anyFailed {
 		return 1
 	}

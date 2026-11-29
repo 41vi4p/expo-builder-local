@@ -64,8 +64,37 @@ func TestStopHelpReturnsZero(t *testing.T) {
 func TestStartFailsCleanlyWithNoSavedConfig(t *testing.T) {
 	silenceOutput(t)
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir()) // guarantees no config.json exists
+	if code := RunStart([]string{"--gui"}); code != 1 {
+		t.Errorf("code = %d, want 1", code)
+	}
+}
+
+func TestStartWithoutGUIFlagDoesNothingAndReturns1(t *testing.T) {
+	silenceOutput(t)
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	if code := RunStart(nil); code != 1 {
 		t.Errorf("code = %d, want 1", code)
+	}
+}
+
+func TestStartRejectsUnknownOption(t *testing.T) {
+	silenceOutput(t)
+	if code := RunStart([]string{"--bogus"}); code != 2 {
+		t.Errorf("code = %d, want 2", code)
+	}
+}
+
+func TestConfirmGUIDownloadHonorsAnswer(t *testing.T) {
+	silenceOutput(t)
+	restore := prompt.SetInputForTesting(strings.NewReader("y\n"))
+	if !confirmGUIDownload([]string{"a", "b"}) {
+		t.Error("want true on y")
+	}
+	restore()
+	restore = prompt.SetInputForTesting(strings.NewReader("\n"))
+	defer restore()
+	if confirmGUIDownload([]string{"a"}) {
+		t.Error("want false on default (Enter)")
 	}
 }
 
