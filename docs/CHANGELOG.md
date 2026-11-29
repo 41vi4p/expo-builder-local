@@ -3,6 +3,28 @@
 Version history for the orchestrator + GUI (versioned together - see
 [../CLAUDE.md](../CLAUDE.md#-version-management)). Most recent first.
 
+## v0.28.5 - Security: patch npm audit vulnerabilities in GUI and landing page
+
+**Date:** 2026-11-30
+**Type:** Security
+
+`npm audit` reported 12 vulnerabilities (1 critical, 4 high, 7 moderate) in both
+`expo-builder-gui` and `ebl_landing_page`; both now report 0.
+
+- **Next.js 16.3.4 -> 16.4.6** (exact-pinned, with `eslint-config-next` aligned):
+  fixes the critical advisories - unauthenticated RCE in image optimization and
+  `use cache`, SSRF, cache leaks, Server Actions DoS.
+- `npm audit fix` bumped transitive deps: `sharp`, `source-map-js`, `zod`,
+  `brace-expansion`, `minimatch`.
+- **Landing page**: added security headers in `next.config.ts` (HSTS,
+  `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`,
+  `Cross-Origin-Opener-Policy`) and disabled `X-Powered-By`.
+- The version files were one release behind v0.28.4's changelog entry (0.28.3), so
+  this bump goes 0.28.3 -> 0.28.5 to land on an unused number.
+- The `orchestrator/` package was not audited in this change.
+
+**Files modified:** `expo-builder-gui/package.json`, `expo-builder-gui/package-lock.json`, `ebl_landing_page/package.json`, `ebl_landing_page/package-lock.json`, `ebl_landing_page/next.config.ts`
+
 ## v0.28.4 - Fix: CI test suite on Windows and byte-for-byte fixtures
 
 **Date:** 2026-09-10
