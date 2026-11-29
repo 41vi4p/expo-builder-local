@@ -371,7 +371,9 @@ are compatible, so tracking them separately would just invite drift.
   project's own `.gitignore` on first build (also from `build-entrypoint.sh`, in its
   "setup" phase) — this is a property of the *project being built*, not of
   expo-builder-local's own repo.
-- `ebl_landing_page/public/ebl-mcp.mjs` is the MCP server served from the landing page; it
+- `ebl_landing_page/app/mcp/route.ts` is the hosted (URL-only, read only) MCP endpoint; its tool content lives in
+  `lib/ebl-knowledge.ts` (CLI flags/troubleshooting copied by hand, update it with the CLI).
+- `ebl_landing_page/public/ebl-mcp.mjs` is the optional local MCP server served from the landing page; it
   shells out to `ebl` (build `--json`, `clean --yes`, etc.), so when a CLI flag or the `--json`
   result shape changes, update it, `ebl_landing_page/lib/mcp.ts` (tool list + per-agent install
   snippets) and run `npm run test:mcp` in `ebl_landing_page/`.

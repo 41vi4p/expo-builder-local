@@ -13,7 +13,7 @@ const STACK = [
   { label: "GUI", value: "Next.js 16, Tailwind v4" },
   { label: "Runner image", value: "Ubuntu 24.04, current Node LTS, JDK 17, Android SDK and NDK, eas-cli" },
   { label: "Landing page", value: "Next.js 16, Tailwind v4, built with Node 26 LTS" },
-  { label: "MCP server", value: "One dependency-free Node.js file (stdio)" },
+  { label: "MCP server", value: "Hosted Streamable HTTP endpoint on this site, plus an optional local stdio file" },
 ];
 
 const DETAILS = [

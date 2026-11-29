@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import CodeBlock from "@/components/CodeBlock";
 import McpInstall from "@/components/McpInstall";
-import { MCP_TOOLS } from "@/lib/mcp";
+import { HOSTED_TOOLS, MCP_TOOLS } from "@/lib/mcp";
+import { siteOrigin } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Docs | expo-builder-local",
@@ -250,7 +251,7 @@ export default function DocsPage() {
                 ["ebl (CLI)", "A single static Go binary. Talks to the Docker Engine API directly. Does everything: create, build, clean, update. This is the main interface."],
                 ["Runner image", "Ubuntu 24.04 with the current Node LTS, JDK 17, the Android SDK and NDK, and eas-cli. Pulled once, then reused. A fresh container is started and thrown away for every build."],
                 ["Orchestrator + web GUI", "Optional. A Fastify backend and a Next.js dashboard for live charts, build history and a keystore manager. Not downloaded unless you ask for it."],
-                ["MCP server", "Optional. One file that lets coding agents (Claude Code, OpenCode, Codex and others) drive the CLI. See the MCP server section."],
+                ["MCP server", "Optional. A hosted URL you add to Claude Code, OpenCode, Codex, Cursor and other coding agents so they know exactly how to drive the CLI. See the MCP server section."],
               ]}
             />
             <p>
@@ -269,7 +270,7 @@ export default function DocsPage() {
                 ["RAM", "16 GB or more recommended. A cold build compiles native code for four CPU architectures plus the Kotlin and JS toolchains."],
                 ["CPU", "4 cores or more recommended. Gradle and Kotlin annotation processing parallelize well."],
                 ["Disk", "About 40 GB free. Covers the runner image (about 6.8 GB), Gradle and npm caches that grow over a few builds, and WSL2 swap headroom on Windows."],
-                ["Node.js", "Only needed on the host for ebl create (it uses npx) and for the MCP server (18 or newer). ebl build needs no host Node."],
+                ["Node.js", "Only needed on the host for ebl create (it uses npx) and for the optional local MCP server (18 or newer). ebl build needs no host Node."],
                 ["Project", "A managed Expo project, SDK 56 or newer, with a package.json that depends on expo."],
               ]}
             />
@@ -687,15 +688,38 @@ ebl completion powershell >> $PROFILE                    # PowerShell`}
           {/* --------------------------------------------------------------------- mcp */}
           <Section id="mcp" title="MCP server for coding agents">
             <p>
-              A single file, dependency free{" "}
-              <a href="/ebl-mcp.mjs" className="text-accent hover:underline">MCP server</a> served from this site lets
-              Claude Code, OpenCode, Codex CLI, Gemini CLI, Cursor, VS Code, Windsurf, Claude Desktop, or any MCP client
-              that can launch a stdio server, drive the <code>ebl</code> CLI. It runs locally, because builds need your
-              Docker, your project folders and your keystores. Install the <code>ebl</code> CLI first and have Node.js 18
-              or newer.
+              This site hosts an MCP server at <code>/mcp</code> (Streamable HTTP). Add that one URL to Claude Code,
+              OpenCode, Codex CLI, Gemini CLI, Cursor, VS Code, Windsurf, Claude Desktop, or any MCP client, with nothing
+              to download. It gives your agent the exact, shell safe <code>ebl</code> commands for what you ask, and the
+              agent runs them in its own shell on your machine. Install the <code>ebl</code> CLI first.
             </p>
             <McpInstall />
-            <Sub>Tools</Sub>
+            <Sub>Tools of the hosted server</Sub>
+            <Table rows={HOSTED_TOOLS.map((t): Row => [t.name, t.body])} />
+            <p>
+              A hosted server cannot reach your Docker, your project folders or your keystores, so it never runs a build
+              itself. That is also why it is safe to use: it is read only, stateless, and never receives your Expo token or
+              keystore passwords. <code>ebl_build_command</code> only names the environment variables you should set.
+            </p>
+            <Sub>Optional: a local server that runs builds for the agent</Sub>
+            <p>
+              If you want the agent to start, watch and cancel builds through MCP tools instead of its shell, there is also a
+              single file local server. It needs Node.js 18 or newer and runs on your machine over stdio. Download it once:
+            </p>
+            <CodeBlock
+              label="Linux / macOS"
+              code={`curl -fsSL --create-dirs ${siteOrigin()}/ebl-mcp.mjs -o ~/.ebl/ebl-mcp.mjs`}
+            />
+            <CodeBlock
+              label="Windows (PowerShell)"
+              code={`New-Item -ItemType Directory -Force "$env:USERPROFILE\\.ebl" | Out-Null
+irm ${siteOrigin()}/ebl-mcp.mjs -OutFile "$env:USERPROFILE\\.ebl\\ebl-mcp.mjs"`}
+            />
+            <p>
+              Then register it as a stdio server that runs <code>node ~/.ebl/ebl-mcp.mjs</code>. For example, with Claude Code:
+            </p>
+            <CodeBlock label="terminal" code="claude mcp add --scope user ebl-local -- node ~/.ebl/ebl-mcp.mjs" />
+            <p>It adds these tools:</p>
             <Table rows={MCP_TOOLS.map((t): Row => [t.name, t.body])} />
             <p>
               Builds take minutes, so <code>ebl_build_start</code> returns a job id immediately and the agent polls{" "}
@@ -703,11 +727,10 @@ ebl completion powershell >> $PROFILE                    # PowerShell`}
             </p>
             <Sub>Safety</Sub>
             <ul className="list-disc space-y-2 pl-5">
-              <li>Commands run as an argument list, never through a shell, and values starting with a hyphen are rejected, so an agent cannot smuggle in extra flags.</li>
-              <li>Expo tokens and keystore passwords reach the CLI through environment variables, never the command line, and are redacted from everything returned to the agent.</li>
-              <li><code>ebl config</code> and <code>ebl start --gui</code> are interactive, so they are deliberately not exposed. The agent will ask you to run them.</li>
-              <li><code>ebl_clean</code> is marked destructive, so clients that honor tool annotations ask before running it.</li>
-              <li>Set <code>EBL_BIN</code> to point the server at a specific <code>ebl</code> binary.</li>
+              <li>Hosted: read only and stateless, no accounts, and it never sees secrets. Arguments are validated, and values starting with a hyphen are rejected.</li>
+              <li>Local: commands run as an argument list, never through a shell, and Expo tokens and keystore passwords reach the CLI through environment variables and are redacted from everything returned to the agent.</li>
+              <li><code>ebl config</code> and <code>ebl start --gui</code> are interactive, so neither server runs them. The agent will ask you to.</li>
+              <li>The local <code>ebl_clean</code> is marked destructive, so clients that honor tool annotations ask before running it. Set <code>EBL_BIN</code> to point it at a specific <code>ebl</code> binary.</li>
             </ul>
           </Section>
 
@@ -778,7 +801,7 @@ ebl clean --all -y       # no questions (the GUI data volume is still kept)`}
                 ["EXPO_BUILDER_STORE_PASSWORD", "ebl build: keystore password (alternative to --store-password)."],
                 ["EXPO_BUILDER_KEY_PASSWORD", "ebl build: key password (alternative to --key-password)."],
                 ["NO_COLOR", "Disables colored output."],
-                ["EBL_BIN", "MCP server: path to the ebl binary to drive. Default: ebl on PATH."],
+                ["EBL_BIN", "Optional local MCP server: path to the ebl binary to drive. Default: ebl on PATH."],
               ]}
             />
           </Section>

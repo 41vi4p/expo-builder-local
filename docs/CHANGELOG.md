@@ -3,6 +3,33 @@
 Version history for the orchestrator + GUI (versioned together - see
 [../CLAUDE.md](../CLAUDE.md#-version-management)). Most recent first.
 
+## v0.33.0 - Hosted MCP endpoint: add one URL to a coding agent, nothing to download
+
+**Date:** 2026-11-30
+**Type:** Feature
+
+- The landing page now serves a **hosted MCP server at `/mcp`** (Next.js route handler,
+  Streamable HTTP, stateless, JSON responses; deploys on Vercel as-is). Coding agents add it
+  by URL only: `claude mcp add --transport http ebl <site>/mcp`, plus config snippets for
+  OpenCode, Codex CLI, Gemini CLI, Cursor, VS Code, Windsurf, Claude Desktop and generic clients.
+- It cannot run builds (that needs the user's Docker, folders and keystores), so it is a read
+  only "ebl expert": `ebl_playbook`, `ebl_build_command` (composes the exact shell-safe command,
+  env vars to set, background run and JSON result shape), `ebl_command_reference`,
+  `ebl_install`, `ebl_troubleshoot`, `ebl_clean_plan`. The agent runs the commands in its own
+  shell. It never receives secrets; tools only name the environment variables to set.
+- The earlier download-a-file server (`/ebl-mcp.mjs`, which executes builds as background jobs)
+  is kept as an **optional local mode** in the installer toggle and docs.
+- Home page and docs lead with the URL-only install. The installer is just a coding agent
+  picker (no Linux/Windows or hosted/local switches); the optional local server is documented as
+  plain download commands on the docs page, whose domain is filled in at build time from
+  `VERCEL_PROJECT_PRODUCTION_URL` (or `NEXT_PUBLIC_SITE_URL`).
+- Tests: `mcp/remote.test.mjs` (protocol, tools, validation, shell quoting incl. `~/` paths);
+  `npm run test:mcp` now runs 14 tests. Also verified over real HTTP against `next start`
+  (initialize, notification 202, tools/list, tools/call, GET 405, bad JSON, CORS preflight).
+- Keep `lib/ebl-knowledge.ts` in sync by hand with the CLI's usage text when flags change.
+
+**Files modified:** `ebl_landing_page/app/mcp/route.ts`, `lib/mcp-remote.ts`, `lib/ebl-knowledge.ts`, `lib/mcp.ts`, `components/McpInstall.tsx`, `app/page.tsx`, `app/docs/page.tsx`, `app/about/page.tsx`, `mcp/remote.test.mjs`, `tsconfig.json`
+
 ## v0.32.0 - Full docs rewrite, Node 26 LTS, dependency upgrades
 
 **Date:** 2026-11-30

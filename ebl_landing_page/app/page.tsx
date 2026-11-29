@@ -4,7 +4,7 @@ import TerminalTypewriter from "@/components/TerminalTypewriter";
 import PhasePipeline from "@/components/PhasePipeline";
 import FeatureGrid from "@/components/FeatureGrid";
 import McpInstall from "@/components/McpInstall";
-import { MCP_TOOLS } from "@/lib/mcp";
+import { HOSTED_TOOLS } from "@/lib/mcp";
 
 export default function HomePage() {
   return (
@@ -80,16 +80,16 @@ export default function HomePage() {
             Let your coding agent build the app
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-text-dim sm:text-base">
-            An MCP server that runs on your machine and drives the <code className="font-mono text-accent">ebl</code> CLI.
-            Claude Code, OpenCode, Codex, Gemini CLI, Cursor, VS Code and any other MCP client can start builds, watch
-            their progress and pick up the finished APK without you touching a terminal.
+            Add one URL to Claude Code, OpenCode, Codex, Gemini CLI, Cursor, VS Code or any other MCP client. No download,
+            no install. Your agent learns the exact <code className="font-mono text-accent">ebl</code> commands for your
+            request and runs the build on your machine, then hands you the finished APK.
           </p>
           <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1.4fr_1fr]">
             <McpInstall />
             <div>
-              <h3 className="font-display text-lg font-semibold">What the agent can do</h3>
+              <h3 className="font-display text-lg font-semibold">What the server gives your agent</h3>
               <ul className="mt-3 space-y-2 text-sm text-text-dim">
-                {MCP_TOOLS.slice(0, 7).map((t) => (
+                {HOSTED_TOOLS.map((t) => (
                   <li key={t.name}>
                     <code className="font-mono text-accent">{t.name}</code>: {t.body}
                   </li>
