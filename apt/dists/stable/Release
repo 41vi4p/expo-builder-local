@@ -1,24 +1,24 @@
 Architectures: amd64
 Codename: stable
 Components: main
-Date: Sun, 29 Nov 2026 21:11:21 +0000
+Date: Sun, 29 Nov 2026 21:21:01 +0000
 Description: expo-builder-local APT repository (the ebl CLI)
 Label: expo-builder-local
 Origin: expo-builder-local
 Suite: stable
 MD5Sum:
- a37e9a9d6854de3f38693718957c83be              221 Release
- 199ad6d20c2b1e239c146d3e3eb2512d              568 main/binary-amd64/Packages
- 1478c75ab1584c1f5944ded8f3588045              426 main/binary-amd64/Packages.gz
+ 2d6ad085f8a1a61a0c39fcd11398b735              221 Release
+ a9dc419eb534d8e6e4207a06f22f890a              568 main/binary-amd64/Packages
+ 6c1f781ffeb1b44da0c5fb6a18e25238              425 main/binary-amd64/Packages.gz
 SHA1:
- 60a009bc1205f8dd4a993efdb07fbb867ef3c780              221 Release
- ff4da0d52f6079b7541669429093c16f6fbe88f7              568 main/binary-amd64/Packages
- 332f6cb4a80ce6daae70c17057662313b56ff3d8              426 main/binary-amd64/Packages.gz
+ e13d6658fe0e2607de52f4085401a49abdef1e64              221 Release
+ 7d567be4d2dd31f38ba44b4fb2d101c5fc35b7ee              568 main/binary-amd64/Packages
+ ce3350076fe6e83dd4dd203e94f196f83fff527d              425 main/binary-amd64/Packages.gz
 SHA256:
- 0a652441c0e1459b873526ff4ddf51e9206fc988ef4feed9050b9ae60d2c1723              221 Release
- 1838713968236bd3287294791a27a055d1de59ae47de30db3a95ab10664a04d0              568 main/binary-amd64/Packages
- f15acd0fb956509c39901adcda8b3d913dabfaad68a9faca684460a490da405b              426 main/binary-amd64/Packages.gz
+ f8787ef2aa4458e5c150575aec9082fa149c53e9cb1fb38e21f47bf4a4242558              221 Release
+ 6c9e599fb52331fac81ff4c7d6340d61ee12acbe1b89a0a74281652a21ee806f              568 main/binary-amd64/Packages
+ 9a81d46e5e8022a811d88bcd343c129b89d3d5f991d5460df45ca91e621e5404              425 main/binary-amd64/Packages.gz
 SHA512:
- abae4d089d7691352da8a1dc13da25ad2e86c8908fb64a9ca924a33f2f8f6acb16947c52abace4c8bd2ddb5b002d598664e129d0d2a8b3d30e761cb8f10e03f9              221 Release
- 762388c2dbd566e714304076693cdae05e97aaea53084c41b42b7a6dbe77d8444b49765a0b94749d5642a91a2ccc870c9ab55e963843136dd3051f946e0313a0              568 main/binary-amd64/Packages
- ed38d21a40254e9a3ce66ae58c0bdd759a4fb1462f46d0d9fa8c6a4c5e83b349440b69d61f4e856275e7b092dfe01bbd19c3c8679393d3af28e9ab8fcd7cff7f              426 main/binary-amd64/Packages.gz
+ da3ce906b18f15a541eb1e91a6ecc3d5ee76f0108ab89858fdc82047792a86f208487523f05da88588b4c784630297312f5073ba91ccec7f1af32c04f98b3cda              221 Release
+ 2a45d108def4176e4a14693883d81729379166c8cbb16a0b880e2efd56135b96a3754181b332a670e544366c931e8291827fe17034e03f83c6d08b138431c2f1              568 main/binary-amd64/Packages
+ 52395226d2a25c9de9e456969f6733fe95a4c1e3c33058518735a7cbf7d0fea9748eeb93d3f9be91bdbdae9c483cdbc5dd26b0cc066712b353731013a4309e69              425 main/binary-amd64/Packages.gz
