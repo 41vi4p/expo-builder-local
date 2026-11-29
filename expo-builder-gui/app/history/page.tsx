@@ -49,8 +49,8 @@ export default function HistoryPage() {
                 <XAxis dataKey="ts" tickFormatter={formatDate} tick={{ fill: "var(--text-dim)", fontSize: 11 }} axisLine={{ stroke: "var(--border)" }} tickLine={false} minTickGap={60} />
                 <YAxis tickFormatter={formatBytes} tick={{ fill: "var(--text-dim)", fontSize: 11 }} axisLine={false} tickLine={false} width={56} />
                 <Tooltip
-                  formatter={(v: number) => [formatBytes(v), "Size"]}
-                  labelFormatter={(v: number) => formatDate(v)}
+                  formatter={(v) => [formatBytes(Number(v ?? 0)), "Size"]}
+                  labelFormatter={(v) => formatDate(Number(v))}
                   contentStyle={{ background: "var(--surface-2)", border: "1px solid var(--border)", fontSize: 12 }}
                 />
                 <Area type="monotone" dataKey="size" stroke="#2a78d6" strokeWidth={2} fill="#2a78d6" fillOpacity={0.1} isAnimationActive={false} />

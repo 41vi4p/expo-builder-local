@@ -31,7 +31,7 @@ jobs:
         working-directory: expo-builder-local
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: expo-builder-local
           # Full history (including all tags), not just the tagged commit - needed
@@ -46,7 +46,7 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: expo-builder-local/cli/go.mod
           cache-dependency-path: expo-builder-local/cli/go.sum
@@ -193,11 +193,11 @@ jobs:
         working-directory: expo-builder-local
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: expo-builder-local
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: expo-builder-local/cli/go.mod
           cache-dependency-path: expo-builder-local/cli/go.sum

@@ -3,6 +3,61 @@
 Version history for the orchestrator + GUI (versioned together - see
 [../CLAUDE.md](../CLAUDE.md#-version-management)). Most recent first.
 
+## v0.32.0 - Full docs rewrite, Node 26 LTS, dependency upgrades
+
+**Date:** 2026-11-30
+**Type:** Enhancement
+
+- **Landing page docs** rewritten as proper project documentation: overview, requirements,
+  installation, quick start, a full reference for every command and flag (create, setup,
+  config, build, start/stop, update, clean, completion), build engines, build output, Expo
+  accounts, signing, GUI, MCP server, disk space, files and Docker objects, environment
+  variables, exit codes, security, troubleshooting, uninstall and a License section (GPL-3.0).
+  Removed outdated content (the default engine is `eas`, not auto; `ebl start` needs `--gui`;
+  setup pulls only the runner image; the CLI is Go, not C++). The About page got the same fixes
+  plus license details.
+- **Em dashes removed** from all landing page copy, code comments and the served MCP file.
+- **Node 26 LTS**: `ebl_landing_page` is pinned via `.nvmrc` and `engines`, and CI has a new
+  `landing-page-build` job (lint, build, MCP tests) on it. The `expo-builder-gui` CI job moved
+  from Node 22 to 26 and now also runs lint. The orchestrator and web Dockerfiles moved from
+  `node:22-alpine` to `node:26-alpine` (both images built and smoke tested). The runner image
+  keeps tracking NodeSource's rolling LTS.
+- **Workflow actions** upgraded: checkout v4 to v7, setup-node v4 to v7, setup-go v5 to v7,
+  docker buildx v3 to v4, login v3 to v4, metadata v5 to v6, build-push v6 to v7.
+- **Dependencies** upgraded to latest in all three npm projects, majors included: React 19.3,
+  Tailwind 4.3.5, three 0.187, ESLint 10, `@types/node` 26, recharts 3 (GUI tooltip types
+  adapted), xterm 6, and in the orchestrator `better-sqlite3` 13 (needed for Node 26),
+  `dockerode` 5, `@fastify/cors` 11, `@fastify/multipart` 10, `dotenv` 18. TypeScript is held at
+  6.0.3 because `typescript-eslint` does not support 7.x yet. The orchestrator tsconfig moved to
+  `node16` module resolution (the old `node10` mode is deprecated in TS 6). `npm audit` is
+  clean in all three projects.
+- GUI lint is now clean (typed the three `catch (err: any)` blocks).
+
+**Files modified:** `ebl_landing_page/app/docs/page.tsx`, `app/about/page.tsx`, `app/page.tsx`, `app/download/page.tsx`, `components/*`, `lib/mcp.ts`, `public/ebl-mcp.mjs`, `.nvmrc`, `.github/workflows/*.yml`, `orchestrator/Dockerfile`, `orchestrator/tsconfig.json`, `expo-builder-gui/Dockerfile`, all three `package.json`/`package-lock.json`
+
+## v0.31.0 - Landing page: MCP server for coding agents, refreshed docs
+
+**Date:** 2026-11-30
+**Type:** Feature
+
+- **MCP server** served from the landing page at `/ebl-mcp.mjs` (`ebl_landing_page/public/ebl-mcp.mjs`):
+  a single-file, zero-dependency stdio server (Node 18+) that drives the installed `ebl` CLI.
+  Tools: `ebl_build_start/status/logs/cancel/list` (builds are background jobs - they outlast
+  any client's tool-call timeout), `ebl_create`, `ebl_setup`, `ebl_update`, `ebl_clean`,
+  `ebl_stop`, `ebl_version`, `ebl_help`. Hardened: argv-only spawn (no shell), values starting
+  with `-` rejected, secrets passed via env and redacted from output, child stdin closed so
+  prompts can't hang. `ebl config` / `ebl start --gui` are interactive and intentionally not exposed.
+- **Home page**: new "Let your coding agent build the app" section with per-agent install
+  snippets (Claude Code, OpenCode, Codex CLI, Gemini CLI, Cursor, VS Code, Windsurf, Claude
+  Desktop, generic) and a Linux/macOS vs Windows toggle; the download URL uses the site's own origin.
+- **Docs page**: new "MCP server" and "Freeing disk space" sections; command table updated for
+  `setup` (runner image only), `start --gui`, `update`, `clean --all`, and `build --json/--tui`.
+- Automated tests for the server (`npm run test:mcp`, against a fake `ebl`): protocol
+  negotiation, job lifecycle, failure, cancel, secret redaction, input validation, missing binary.
+- Keep the tool list in `lib/mcp.ts` / `public/ebl-mcp.mjs` in sync by hand when CLI flags change.
+
+**Files modified:** `ebl_landing_page/public/ebl-mcp.mjs`, `ebl_landing_page/lib/mcp.ts`, `ebl_landing_page/components/McpInstall.tsx`, `ebl_landing_page/app/page.tsx`, `ebl_landing_page/app/docs/page.tsx`, `ebl_landing_page/mcp/*`, `ebl_landing_page/package.json`
+
 ## v0.30.0 - CLI: Go vulnerability fixes, and `ebl clean --all` really frees the space
 
 **Date:** 2026-11-30

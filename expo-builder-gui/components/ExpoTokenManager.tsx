@@ -38,8 +38,8 @@ export default function ExpoTokenManager({ detectedOwner }: { detectedOwner?: st
       formEvent.currentTarget.reset();
       setShowAdd(false);
       refresh();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setSaving(false);
     }

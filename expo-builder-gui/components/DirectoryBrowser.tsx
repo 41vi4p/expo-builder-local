@@ -20,7 +20,7 @@ export default function DirectoryBrowser({
     listRoots()
       .then((r) => navigate(r.roots[0]))
       .catch((err) => setError(err.message));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
 
   function navigate(target: string) {

@@ -108,7 +108,7 @@ export function useBuildSocket(buildId: string): BuildSocketState {
       if (retryTimer) clearTimeout(retryTimer);
       socket?.close();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [buildId]);
 
   return state;

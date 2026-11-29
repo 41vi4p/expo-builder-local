@@ -3,9 +3,9 @@
 # orchestrator/Dockerfile for why (native-module prebuilt-binary lag on a brand-new
 # LTS). Next.js itself has no native deps, but keeping both images on the same Node
 # major avoids any future surprise.
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /app
-# Patch any CVEs already fixed upstream for packages baked into the node:22-alpine
+# Patch any CVEs already fixed upstream for packages baked into the node:26-alpine
 # base layer itself (not just what we explicitly apk add elsewhere).
 RUN apk upgrade --no-cache
 COPY package.json package-lock.json* ./
@@ -24,7 +24,7 @@ COPY . .
 ENV NEXT_PUBLIC_ORCHESTRATOR_URL=http://__EBL_ORCHESTRATOR_URL__
 RUN npm run build
 
-FROM node:22-alpine AS runtime
+FROM node:26-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 RUN apk upgrade --no-cache

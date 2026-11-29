@@ -3,6 +3,8 @@ import Hero3DLoader from "@/components/Hero3DLoader";
 import TerminalTypewriter from "@/components/TerminalTypewriter";
 import PhasePipeline from "@/components/PhasePipeline";
 import FeatureGrid from "@/components/FeatureGrid";
+import McpInstall from "@/components/McpInstall";
+import { MCP_TOOLS } from "@/lib/mcp";
 
 export default function HomePage() {
   return (
@@ -19,7 +21,7 @@ export default function HomePage() {
             </h1>
             <p className="mt-5 max-w-md text-base text-text-dim sm:text-lg">
               Turn a managed Expo project into a signed APK or AAB entirely on your own
-              machine — one disposable Docker container, no Expo account required.
+              machine, in one disposable Docker container, with no Expo account required.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
@@ -67,6 +69,37 @@ export default function HomePage() {
         </h2>
         <div className="mt-10">
           <FeatureGrid />
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------------ mcp */}
+      <section id="mcp" className="border-t border-border bg-surface-2/40">
+        <div className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
+          <span className="phase-tag">mcp</span>
+          <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+            Let your coding agent build the app
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm text-text-dim sm:text-base">
+            An MCP server that runs on your machine and drives the <code className="font-mono text-accent">ebl</code> CLI.
+            Claude Code, OpenCode, Codex, Gemini CLI, Cursor, VS Code and any other MCP client can start builds, watch
+            their progress and pick up the finished APK without you touching a terminal.
+          </p>
+          <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1.4fr_1fr]">
+            <McpInstall />
+            <div>
+              <h3 className="font-display text-lg font-semibold">What the agent can do</h3>
+              <ul className="mt-3 space-y-2 text-sm text-text-dim">
+                {MCP_TOOLS.slice(0, 7).map((t) => (
+                  <li key={t.name}>
+                    <code className="font-mono text-accent">{t.name}</code>: {t.body}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/docs#mcp" className="mt-4 inline-block text-sm text-accent hover:underline">
+                All tools &amp; safety notes →
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 

@@ -55,7 +55,7 @@ expo-builder-local/
 │   │                         in one shot (see Version management below) — use this,
 │   │                         don't hand-edit the version fields
 │   └── publish-images.sh  ← build (and optionally push) the 3 Docker Hub images by hand
-├── docker/runner/         ← Android toolchain image (Node 22 LTS + JDK 17 + SDK + eas-cli)
+├── docker/runner/         ← Android toolchain image (current Node LTS + JDK 17 + SDK + eas-cli)
 │   ├── Dockerfile
 │   ├── docker-entrypoint.sh   (UID/GID re-homing)
 │   ├── build-entrypoint.sh    (the actual build: prebuild/eas → gradle → collect)
@@ -371,6 +371,10 @@ are compatible, so tracking them separately would just invite drift.
   project's own `.gitignore` on first build (also from `build-entrypoint.sh`, in its
   "setup" phase) — this is a property of the *project being built*, not of
   expo-builder-local's own repo.
+- `ebl_landing_page/public/ebl-mcp.mjs` is the MCP server served from the landing page; it
+  shells out to `ebl` (build `--json`, `clean --yes`, etc.), so when a CLI flag or the `--json`
+  result shape changes, update it, `ebl_landing_page/lib/mcp.ts` (tool list + per-agent install
+  snippets) and run `npm run test:mcp` in `ebl_landing_page/`.
 - Any value that looks like a secret (keystore passwords, an app's own `.env`/`eas.json`
   values, `EXPO_TOKEN`) must stay covered by `orchestrator/src/util/redact.ts` — when
   adding a new source of secret material, add it to the redactor's input list in

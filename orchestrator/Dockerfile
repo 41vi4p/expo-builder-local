@@ -3,10 +3,10 @@
 # (and other native modules) publish prebuilt binaries some time after a new Node LTS
 # ships, and the rolling tag can jump to a version those binaries don't cover yet,
 # forcing a from-source node-gyp rebuild that needs network access this environment
-# doesn't reliably have. Node 22 is still an actively maintained LTS.
-FROM node:22-alpine AS deps
+# doesn't reliably have. Node 26 is the current LTS line, and better-sqlite3 13+ ships prebuilt binaries for it.
+FROM node:26-alpine AS deps
 WORKDIR /app
-# Patch any CVEs already fixed upstream for packages baked into the node:22-alpine
+# Patch any CVEs already fixed upstream for packages baked into the node:26-alpine
 # base layer itself (not just what we explicitly apk add below).
 RUN apk upgrade --no-cache
 # better-sqlite3 ships prebuilt binaries for most platforms; these toolchain packages
@@ -20,7 +20,7 @@ COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build
 
-FROM node:22-alpine AS runtime
+FROM node:26-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 RUN apk upgrade --no-cache
