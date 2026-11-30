@@ -4,31 +4,31 @@ Hash: SHA512
 Architectures: amd64
 Codename: stable
 Components: main
-Date: Sun, 29 Nov 2026 21:21:01 +0000
+Date: Mon, 30 Nov 2026 11:45:03 +0000
 Description: expo-builder-local APT repository (the ebl CLI)
 Label: expo-builder-local
 Origin: expo-builder-local
 Suite: stable
 MD5Sum:
- 2d6ad085f8a1a61a0c39fcd11398b735              221 Release
- a9dc419eb534d8e6e4207a06f22f890a              568 main/binary-amd64/Packages
- 6c1f781ffeb1b44da0c5fb6a18e25238              425 main/binary-amd64/Packages.gz
+ 25566c4114c39b329aa5d6fa82fed74c              221 Release
+ 2ef32b8d3bb3fa09049e72b238d0bf2a              568 main/binary-amd64/Packages
+ eff493aae5debde26b47780ade8b7cf7              427 main/binary-amd64/Packages.gz
 SHA1:
- e13d6658fe0e2607de52f4085401a49abdef1e64              221 Release
- 7d567be4d2dd31f38ba44b4fb2d101c5fc35b7ee              568 main/binary-amd64/Packages
- ce3350076fe6e83dd4dd203e94f196f83fff527d              425 main/binary-amd64/Packages.gz
+ 455bc6f11269d1d72d89b2e77c34b7469ff4c0fd              221 Release
+ 0bf6b41db7f3b5992afe7cbeb21f1b4316c54232              568 main/binary-amd64/Packages
+ 4c009852292241b831ba2d02fd38d83a51ae4af4              427 main/binary-amd64/Packages.gz
 SHA256:
- f8787ef2aa4458e5c150575aec9082fa149c53e9cb1fb38e21f47bf4a4242558              221 Release
- 6c9e599fb52331fac81ff4c7d6340d61ee12acbe1b89a0a74281652a21ee806f              568 main/binary-amd64/Packages
- 9a81d46e5e8022a811d88bcd343c129b89d3d5f991d5460df45ca91e621e5404              425 main/binary-amd64/Packages.gz
+ 49f2fd6af7ecdc01661026e6833910d578d987049401f5895eb1578d915fd426              221 Release
+ aef21b801dc316383d9942f9a5e4cf972ad311c3e629e1b6523ee2842a620db0              568 main/binary-amd64/Packages
+ 2774f42a819b68640f752eb3893d063cc7a11a77ee595c5c275dbf7ad6084d89              427 main/binary-amd64/Packages.gz
 SHA512:
- da3ce906b18f15a541eb1e91a6ecc3d5ee76f0108ab89858fdc82047792a86f208487523f05da88588b4c784630297312f5073ba91ccec7f1af32c04f98b3cda              221 Release
- 2a45d108def4176e4a14693883d81729379166c8cbb16a0b880e2efd56135b96a3754181b332a670e544366c931e8291827fe17034e03f83c6d08b138431c2f1              568 main/binary-amd64/Packages
- 52395226d2a25c9de9e456969f6733fe95a4c1e3c33058518735a7cbf7d0fea9748eeb93d3f9be91bdbdae9c483cdbc5dd26b0cc066712b353731013a4309e69              425 main/binary-amd64/Packages.gz
+ d0986bc84072a5980c53f409b3ec6334fd79d23b632ab6e5293dd60541a21b81bbbcbde45613dc143115df253dafde6cab5c4ee8e2ea0823c025c63e4d94660e              221 Release
+ c23744c368048cc1722aef9a33d8d9f37fac5219c34ff682c1d7e212021e8a9a1439e438826dbfefdaf5d9a65918aaa213108429718f6f8c0a64acba5449f55a              568 main/binary-amd64/Packages
+ 5c4fe27f92dd690600dde2bd6fac0ff6dc71fa04c65ea864581e88f68314784eaaf1cb57ff859e9b4978c859509d288d3ca4bc9a19da30c3003869d54e4a99cb              427 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQRMpD7uBmTs5b0dvfdVhb5Kti4A4gUCawyXPQAKCRBVhb5Kti4A
-4mylAQClsxeWDiUmOeFdAxDf0IXSx9YFnHO1efwuIt1Vx3rjywEA8v1mWR3LJmiG
-V47l7NRDLP2CZK8wqDYB/wBxlbtRIgQ=
-=8n8l
+iHUEARYKAB0WIQRMpD7uBmTs5b0dvfdVhb5Kti4A4gUCaw1hvwAKCRBVhb5Kti4A
+4rHtAQDOKuGmMo8rb9gnYbY/5afIVln5oZY+Up5RW9/0keZk4AD/S4b7lSBDYnr9
+Kya7fFUGHwujTpY0AxeRPpvRNa7HOgo=
+=1dm3
 -----END PGP SIGNATURE-----

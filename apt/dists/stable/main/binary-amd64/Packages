@@ -1,13 +1,13 @@
 Package: ebl
-Version: 0.33.0
+Version: 0.34.0
 Architecture: amd64
 Maintainer: expo-builder-local maintainers <noreply@example.com>
-Installed-Size: 10011
-Filename: pool/main/e/ebl/ebl_0.33.0_amd64.deb
-Size: 5711784
-MD5sum: 02661b612df0ac51868d38a63c9e12a8
-SHA1: 28681e54e8c348a07c5d73bb4d4bfcedec79b913
-SHA256: e3f3a5227ecaefcae760af4a32803f0a97272b80e09c88b1dd32cb2bbe3b459e
+Installed-Size: 10030
+Filename: pool/main/e/ebl/ebl_0.34.0_amd64.deb
+Size: 5724974
+MD5sum: 67187743998b8450a28424a38879b229
+SHA1: 2482f18e0bb8cc658177ec134e917a8a8e701647
+SHA256: 4f6eede0029fc6a24cd25989b48a211dc14c4fab04a73081aac2e6ac096113b6
 Section: devel
 Priority: optional
 Homepage: https://github.com/41vi4p/expo-builder-local
