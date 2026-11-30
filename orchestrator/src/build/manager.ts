@@ -120,7 +120,13 @@ export function startBuild(req: StartBuildRequest): BuildRecord {
 
   // Stash the per-build secret material (expoToken, keystore passwords) the launcher
   // needs, keyed by id — never persisted to the DB, only held in memory until launch.
-  pendingSecrets.set(build.id, { expoToken: req.expoToken || resolveExpoToken(info.owner) });
+  // Only hand a token to builds that will actually use it (EAS, or auto with an eas.json).
+  // Gradle builds never need one, and every npm lifecycle script and Gradle plugin in the
+  // container can read the environment, so a token they don't need must not be there.
+  const engineNeedsToken = req.engine === 'eas' || (req.engine === 'auto' && info.easProfiles !== undefined);
+  pendingSecrets.set(build.id, {
+    expoToken: engineNeedsToken ? req.expoToken || resolveExpoToken(info.owner) || config.defaultExpoToken : undefined,
+  });
 
   queue.push(build.id);
   processQueue();

@@ -38,8 +38,25 @@ for (const dir of [dataDir, path.join(dataDir, 'keystores'), path.join(dataDir, 
 
 export const config = {
   port: Number(process.env.PORT ?? 4001),
-  host: process.env.HOST ?? '0.0.0.0',
-  corsOrigin: process.env.CORS_ORIGIN ?? '*',
+  // Loopback unless told otherwise: inside Docker the compose file / `ebl start` set
+  // HOST=0.0.0.0 explicitly (the published port is still bound to 127.0.0.1 on the host).
+  host: process.env.HOST ?? '127.0.0.1',
+  // Browser origins allowed to call this API (comma separated). Defaults to the GUI's own
+  // origin only. "*" must now be asked for explicitly and is NOT recommended: any web
+  // page the developer visits could then drive this API.
+  corsOrigins: (
+    process.env.CORS_ORIGIN ??
+    `http://localhost:${process.env.WEB_PORT ?? 3000},http://127.0.0.1:${process.env.WEB_PORT ?? 3000}`
+  )
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean),
+  // Host header values accepted (port ignored). Anything else is refused, which blocks
+  // DNS-rebinding attacks. Add your hostname here if you reach the API by name.
+  allowedHosts: (process.env.ALLOWED_HOSTS ?? 'localhost,127.0.0.1,[::1],::1')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean),
 
   dataDir,
   dbPath: path.join(dataDir, 'builder.db'),
@@ -70,8 +87,6 @@ export const config = {
 
   maxConcurrentBuilds: Number(process.env.MAX_CONCURRENT_BUILDS ?? 1),
   statsIntervalMs: Number(process.env.STATS_INTERVAL_MS ?? 1000),
-
-  allowInsecureNoAuth: bool('ALLOW_INSECURE_NO_AUTH', true),
 };
 
 export type Config = typeof config;

@@ -16,6 +16,7 @@ import (
 	"github.com/41vi4p/expo-builder-local/cli/internal/prompt"
 	"github.com/41vi4p/expo-builder-local/cli/internal/pullprogress"
 	"github.com/41vi4p/expo-builder-local/cli/internal/runnerctx"
+	"github.com/41vi4p/expo-builder-local/cli/internal/termsafe"
 )
 
 const buildUsage = `ebl build [path] [options]
@@ -178,6 +179,7 @@ func parseBuildArgs(args []string) (buildOptions, int, bool) {
 				return opts, 2, false
 			}
 			opts.storePassword = v
+			warnSecretFlag("--store-password", "EXPO_BUILDER_STORE_PASSWORD")
 		case arg == "--key-alias":
 			v, ok := needValue(&i, "--key-alias")
 			if !ok {
@@ -190,12 +192,14 @@ func parseBuildArgs(args []string) (buildOptions, int, bool) {
 				return opts, 2, false
 			}
 			opts.keyPassword = v
+			warnSecretFlag("--key-password", "EXPO_BUILDER_KEY_PASSWORD")
 		case arg == "--expo-token":
 			v, ok := needValue(&i, "--expo-token")
 			if !ok {
 				return opts, 2, false
 			}
 			opts.expoToken, opts.hasExpoToken = v, true
+			warnSecretFlag("--expo-token", "EXPO_TOKEN")
 		case arg == "--runner-image":
 			v, ok := needValue(&i, "--runner-image")
 			if !ok {
@@ -253,8 +257,19 @@ func parseBuildArgs(args []string) (buildOptions, int, bool) {
 // broad).
 const projectTokenFilename = ".ebl-token"
 
+// maxProjectTokenFileBytes bounds .ebl-token: a real Expo token is under 100 bytes.
+const maxProjectTokenFileBytes = 4096
+
 func readProjectTokenFile(appPath string) (string, bool) {
-	data, err := os.ReadFile(filepath.Join(appPath, projectTokenFilename))
+	tokenPath := filepath.Join(appPath, projectTokenFilename)
+	// The project being built is untrusted. A symlinked .ebl-token would make us read any
+	// host file the user can read (an SSH key, say) and hand it to the build container as
+	// EXPO_TOKEN, so only a small regular file is accepted.
+	info, err := os.Lstat(tokenPath)
+	if err != nil || !info.Mode().IsRegular() || info.Size() > maxProjectTokenFileBytes {
+		return "", false
+	}
+	data, err := os.ReadFile(tokenPath)
 	if err != nil {
 		return "", false
 	}
@@ -620,30 +635,39 @@ func RunBuild(args []string) int {
 	if opts.release {
 		params.SigningMode = "release"
 	}
-	switch {
-	case opts.hasExpoToken:
-		params.ExpoToken = opts.expoToken
-	case os.Getenv("EXPO_TOKEN") != "":
-		params.ExpoToken = os.Getenv("EXPO_TOKEN")
-	default:
-		if fileToken, found := readProjectTokenFile(appPath); found {
-			params.ExpoToken = fileToken
-			fmt.Fprintln(log, color.Dim("Using Expo token from "+projectTokenFilename+"."))
-		} else if savedConfigFound {
-			params.ExpoToken = savedConfig.ExpoTokenFor(project.Owner)
-			viaOwner := project.Owner != ""
-			if viaOwner {
-				found := false
-				for _, e := range savedConfig.ExpoTokensByOwner {
-					if e.Owner == project.Owner {
-						found = true
-						break
+	// Decide this first: a token is resolved and handed to the build container ONLY when
+	// the engine will use it. Every npm lifecycle script and Gradle plugin in that container
+	// can read its environment, and the project (untrusted) even picks which saved
+	// per-owner token matches via app.json, so a token a Gradle build never needs must not
+	// be there at all.
+	_, easJSONErr := os.Stat(filepath.Join(appPath, "eas.json"))
+	engineNeedsToken := opts.engine == "eas" || (opts.engine == "auto" && easJSONErr == nil)
+	if engineNeedsToken {
+		switch {
+		case opts.hasExpoToken:
+			params.ExpoToken = opts.expoToken
+		case os.Getenv("EXPO_TOKEN") != "":
+			params.ExpoToken = os.Getenv("EXPO_TOKEN")
+		default:
+			if fileToken, found := readProjectTokenFile(appPath); found {
+				params.ExpoToken = fileToken
+				fmt.Fprintln(log, color.Dim("Using Expo token from "+projectTokenFilename+"."))
+			} else if savedConfigFound {
+				params.ExpoToken = savedConfig.ExpoTokenFor(project.Owner)
+				viaOwner := project.Owner != ""
+				if viaOwner {
+					found := false
+					for _, e := range savedConfig.ExpoTokensByOwner {
+						if e.Owner == project.Owner {
+							found = true
+							break
+						}
 					}
+					viaOwner = found
 				}
-				viaOwner = found
-			}
-			if viaOwner {
-				fmt.Fprintln(log, color.Dim("Using saved Expo token for owner \""+project.Owner+"\"."))
+				if viaOwner {
+					fmt.Fprintln(log, color.Dim("Using saved Expo token for owner \""+project.Owner+"\"."))
+				}
 			}
 		}
 	}
@@ -655,8 +679,6 @@ func RunBuild(args []string) int {
 	// "ENGINE=eas requires an EXPO_TOKEN") means a missing token doesn't cost
 	// you the time spent pulling the runner image and starting the container
 	// first.
-	_, easJSONErr := os.Stat(filepath.Join(appPath, "eas.json"))
-	engineNeedsToken := opts.engine == "eas" || (opts.engine == "auto" && easJSONErr == nil)
 	if params.ExpoToken == "" && engineNeedsToken {
 		// --json never prompts, even on a real terminal - prompt's own
 		// question text always goes to stdout regardless of log, which would
@@ -686,6 +708,9 @@ func RunBuild(args []string) int {
 	if opts.release && opts.hasKeystore {
 		params.HasKeystore = true
 		absKeystore, _ := filepath.Abs(opts.keystore)
+		if err := checkKeystoreFile(absKeystore); err != nil {
+			return fail(err.Error(), 2)
+		}
 		params.Keystore.HostPath = absKeystore
 		params.Keystore.Filename = filepath.Base(opts.keystore)
 		storePassword := opts.storePassword
@@ -702,4 +727,56 @@ func RunBuild(args []string) int {
 	}
 
 	return runBuildContainer(opts, params, appPath, profile, artifact, runnerImage, project, wantDashboard, log, logFile)
+}
+
+// warnSecretFlag tells the user that a secret passed as a flag is visible to every other
+// local user in `ps` and /proc/<pid>/cmdline for the whole build, and ends up in shell
+// history. Still accepted (scripts rely on it), just no longer silent.
+func warnSecretFlag(flag, envVar string) {
+	fmt.Fprintln(os.Stderr, color.Yellow(flag+" puts a secret on the command line, where other users of this machine can read it. "+
+		"Prefer the "+envVar+" environment variable."))
+}
+
+// maxKeystoreBytes bounds a keystore file: real ones are a few KB.
+const maxKeystoreBytes = 1 << 20
+
+// checkKeystoreFile refuses to bind-mount anything but a small regular file into the build
+// container, so a path like ~/.ssh/id_rsa or a directory cannot be exposed to the
+// (untrusted) project code running there by mistake or by a manipulated caller.
+func checkKeystoreFile(path string) error {
+	info, err := os.Stat(path)
+	if err != nil {
+		return fmt.Errorf("keystore not found: %s", path)
+	}
+	if !info.Mode().IsRegular() {
+		return fmt.Errorf("keystore %s is not a regular file", path)
+	}
+	if info.Size() > maxKeystoreBytes {
+		return fmt.Errorf("keystore %s is %d bytes, which is far larger than any keystore; refusing to mount it", path, info.Size())
+	}
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".jks", ".keystore", ".p12", ".pfx", ".bks", ".pkcs12":
+		return nil
+	}
+	return fmt.Errorf("keystore %s must be a .jks, .keystore, .p12, .pfx, .bks or .pkcs12 file", path)
+}
+
+// validateArtifactPath makes sure the artifact path the build container reported (which
+// the project's own code can influence) names a file inside <project>/ebl_builds, after
+// resolving symlinks. Otherwise we would stat and SHA-256 an arbitrary host file and print
+// the result, an oracle for guessing the contents of files outside the project.
+func validateArtifactPath(appPath, artifactPath string) (string, error) {
+	buildsDir, err := filepath.EvalSymlinks(filepath.Join(appPath, "ebl_builds"))
+	if err != nil {
+		return "", fmt.Errorf("build reported an artifact but %s does not exist", filepath.Join(appPath, "ebl_builds"))
+	}
+	resolved, err := filepath.EvalSymlinks(artifactPath)
+	if err != nil {
+		return "", fmt.Errorf("artifact not found at %s", artifactPath)
+	}
+	rel, err := filepath.Rel(buildsDir, resolved)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(rel) {
+		return "", fmt.Errorf("refusing artifact outside the project's ebl_builds folder: %s", termsafe.Strip(artifactPath))
+	}
+	return resolved, nil
 }

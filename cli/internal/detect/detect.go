@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/41vi4p/expo-builder-local/cli/internal/termsafe"
 	"os"
 	"path/filepath"
 )
@@ -63,7 +64,11 @@ func easBuildProfileNames(data []byte) ([]string, error) {
 			return nil, err
 		}
 		key, _ := keyTok.(string)
-		names = append(names, key)
+		// A profile name becomes a menu entry and a build env value: ignore any with
+		// control characters (terminal escapes) rather than pass them on.
+		if key != "" && termsafe.Strip(key) == key {
+			names = append(names, key)
+		}
 		var discard json.RawMessage
 		if err := buildDec.Decode(&discard); err != nil {
 			return nil, err

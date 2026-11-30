@@ -143,6 +143,12 @@ function startBuild(args) {
   if (release && (!keystore || !keyAlias)) {
     throw new ToolError('release:true requires both "keystore" (path to a .jks/.keystore) and "key_alias".');
   }
+  // The keystore is bind mounted into the build container, which runs the project's own
+  // (untrusted) code, so an agent must not be able to point it at ~/.ssh/id_ed25519 and
+  // the like. Only genuine keystore file types are accepted (the CLI re-checks size/type).
+  if (release && !/\.(jks|keystore|p12|pfx|bks|pkcs12)$/i.test(keystore)) {
+    throw new ToolError("keystore must be a .jks, .keystore, .p12, .pfx, .bks or .pkcs12 file.");
+  }
 
   const argv = ["build", path, "--json"];
   if (bool(args, "prod")) argv.push("--prod");

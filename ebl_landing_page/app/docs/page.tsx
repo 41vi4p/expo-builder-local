@@ -823,6 +823,9 @@ ebl clean --all -y       # no questions (the GUI data volume is still kept)`}
           <Section id="security" title="Security">
             <ul className="list-disc space-y-2 pl-5">
               <li>Both GUI services bind to <code>127.0.0.1</code> by default. The orchestrator&apos;s access to the Docker socket is root equivalent on your host, so do not expose its port beyond localhost without understanding that.</li>
+              <li>The orchestrator only accepts browser requests from the GUI&apos;s own origin and refuses unexpected <code>Host</code> headers, so a website you visit cannot drive it through your browser (including via DNS rebinding). It has no login, though: any program running as you on this machine can still call it. If you reach it by another hostname, set <code>ALLOWED_HOSTS</code> and <code>CORS_ORIGIN</code>.</li>
+              <li>An Expo token is only given to a build that uses it (the EAS engine), never to Gradle builds, and is kept out of the dependency install. Keystore paths must point at a real keystore file.</li>
+              <li>Output from the build container is stripped of terminal control sequences before it reaches your terminal.</li>
               <li>Anything that looks like a secret in your <code>.env</code>, <code>eas.json</code> or <code>google-services.json</code> is redacted from streamed and stored build logs. That is a safety net, not a fix: rotate any secret that was already public.</li>
               <li><code>ebl config</code> saves to <code>config.json</code> (mode 0600) with the Expo tokens and the orchestrator key AES-256-GCM encrypted by a machine local key.</li>
               <li>Keystore passwords are encrypted at rest. The keystore file itself is stored as plain bytes inside Docker managed storage, because Gradle and EAS need a real file, and is deleted or kept out of your project at the end of a build.</li>

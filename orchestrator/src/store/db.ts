@@ -227,6 +227,17 @@ export function updateBuild(id: string, patch: Partial<BuildRecord>): void {
   db.prepare(`UPDATE builds SET ${sets.join(', ')} WHERE id = @id`).run(params);
 }
 
+/** Marks builds left queued/starting/running by a previous process as failed. */
+export function failStaleBuilds(): number {
+  const result = db
+    .prepare(
+      `UPDATE builds SET status = 'failed', error = COALESCE(error, 'Interrupted: the orchestrator restarted'), finished_at = ?
+       WHERE status IN ('queued', 'starting', 'running')`
+    )
+    .run(Date.now());
+  return result.changes;
+}
+
 export function getBuild(id: string): BuildRecord | null {
   const row = db.prepare('SELECT * FROM builds WHERE id = ?').get(id);
   return row ? rowToBuild(row) : null;

@@ -225,7 +225,9 @@ func RunStart(args []string) int {
 	orchestratorEnv := []string{
 		"PORT=4001",
 		"HOST=0.0.0.0",
-		"CORS_ORIGIN=*",
+		// Only the GUI's own origin may call the orchestrator from a browser; a wildcard
+		// would let any website you visit drive it.
+		fmt.Sprintf("CORS_ORIGIN=http://localhost:%d,http://127.0.0.1:%d", cfg.WebPort, cfg.WebPort),
 		"DATA_DIR=/data",
 		"DOCKER_SOCKET=/var/run/docker.sock",
 		"RUNNER_IMAGE=" + cfg.RunnerImage(),

@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/41vi4p/expo-builder-local/cli/internal/color"
+	"github.com/41vi4p/expo-builder-local/cli/internal/termsafe"
 	"github.com/41vi4p/expo-builder-local/cli/internal/tuiinput"
 )
 
@@ -40,7 +41,7 @@ func Select(title string, options []string, defaultIndex int) int {
 			if isSelected {
 				prefix = "> "
 			}
-			line := prefix + opt
+			line := prefix + termsafe.Strip(opt)
 			if isSelected {
 				line = color.Cyan(color.Bold(line))
 			}

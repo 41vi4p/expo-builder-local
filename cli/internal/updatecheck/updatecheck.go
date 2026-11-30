@@ -87,14 +87,18 @@ func writeCache(path string, cache cacheData) {
 	// Best-effort only - a failed write just means the next run re-checks
 	// sooner than it strictly needed to. Never treated as this feature
 	// failing.
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	dir := filepath.Dir(path)
+	// 0700: this is the ebl config directory (also holds config.json and machine.key),
+	// so it must never be created world-listable just because --version ran first.
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return
 	}
+	_ = os.Chmod(dir, 0o700)
 	data, err := json.Marshal(cache)
 	if err != nil {
 		return
 	}
-	_ = os.WriteFile(path, data, 0o644)
+	_ = os.WriteFile(path, data, 0o600)
 }
 
 // CheckForNewerVersion returns the latest version string (without the

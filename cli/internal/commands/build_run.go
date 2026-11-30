@@ -18,6 +18,7 @@ import (
 	"github.com/41vi4p/expo-builder-local/cli/internal/dockerapi"
 	"github.com/41vi4p/expo-builder-local/cli/internal/metrics"
 	"github.com/41vi4p/expo-builder-local/cli/internal/progress"
+	"github.com/41vi4p/expo-builder-local/cli/internal/termsafe"
 )
 
 const (
@@ -159,14 +160,14 @@ func runBuildContainer(opts buildOptions, params dockerapi.BuildParams, appPath,
 
 			switch {
 			case strings.HasPrefix(line, "@@ENGINE:"):
-				resolvedEngine = line[len("@@ENGINE:"):]
+				resolvedEngine = termsafe.Strip(line[len("@@ENGINE:"):])
 				progressTracker.SetEngine(resolvedEngine)
 			case strings.HasPrefix(line, "@@ARTIFACT:"):
-				artifactPath = toHostArtifactPath(params.AppPath, line[len("@@ARTIFACT:"):])
+				artifactPath = toHostArtifactPath(params.AppPath, termsafe.Strip(line[len("@@ARTIFACT:"):]))
 			case strings.HasPrefix(line, "@@ERROR:"):
-				errorMessage = line[len("@@ERROR:"):]
+				errorMessage = termsafe.Strip(line[len("@@ERROR:"):])
 			case strings.HasPrefix(line, "@@BUILD_NUMBER:"):
-				buildNumber = line[len("@@BUILD_NUMBER:"):]
+				buildNumber = termsafe.Strip(line[len("@@BUILD_NUMBER:"):])
 			case strings.HasPrefix(line, "@@PHASE:"):
 				// Format: @@PHASE:<id>:<label> - split on the first colon
 				// only, in case a label itself ever contains one. Just the
@@ -179,8 +180,8 @@ func runBuildContainer(opts buildOptions, params dockerapi.BuildParams, appPath,
 						phaseID, phaseLabel = rest[:sep], rest[sep+1:]
 					}
 					statusMutex.Lock()
-					statusState.PhaseID = phaseID
-					statusState.PhaseLabel = phaseLabel
+					statusState.PhaseID = termsafe.Strip(phaseID)
+					statusState.PhaseLabel = termsafe.Strip(phaseLabel)
 					statusMutex.Unlock()
 				}
 			}
@@ -221,7 +222,9 @@ func runBuildContainer(opts buildOptions, params dockerapi.BuildParams, appPath,
 					}
 				}
 			} else {
-				fmt.Fprintln(log, line)
+				// Colours are fine; every other escape sequence from the container
+				// (clipboard writes, retitling, screen repainting) is not.
+				fmt.Fprintln(log, termsafe.KeepColor(line))
 			}
 		}
 	}
@@ -336,6 +339,11 @@ func runBuildContainer(opts buildOptions, params dockerapi.BuildParams, appPath,
 	}
 
 	if exitStatus == 0 && artifactPath != "" {
+		safePath, pathErr := validateArtifactPath(params.AppPath, artifactPath)
+		if pathErr != nil {
+			return fail(pathErr.Error())
+		}
+		artifactPath = safePath
 		m, err := metrics.Extract(params.AppPath, artifactPath)
 		if err != nil {
 			return fail(err.Error())

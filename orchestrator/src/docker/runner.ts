@@ -59,8 +59,8 @@ export async function createRunnerContainer(params: RunnerParams): Promise<Docke
     `BUILD_UID=${config.buildUid}`,
     `BUILD_GID=${config.buildGid}`,
   ];
-  const expoToken = params.expoToken ?? config.defaultExpoToken;
-  if (expoToken) env.push(`EXPO_TOKEN=${expoToken}`);
+  // The caller (build/manager.ts) decides whether this build may have a token at all.
+  if (params.expoToken) env.push(`EXPO_TOKEN=${params.expoToken}`);
 
   const binds = [
     `${params.appPath}:${CONTAINER_APP_DIR}`,

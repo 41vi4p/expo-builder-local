@@ -265,6 +265,21 @@ fi
 progress 100
 
 # ---------------------------------------------------------------------------
+# The Gradle cache volume is shared by every project and every build, and a previous
+# build's code (an npm postinstall, a Gradle plugin) runs as the same user that can write
+# it. Gradle executes $GRADLE_USER_HOME/init.d/*.gradle and reads gradle.properties on
+# every run, so a leftover one would run inside THIS build, next to its signing secrets.
+# Remove them before anything of this project's runs. (The downloaded distributions and
+# modules in the cache are content-addressed and re-verified by Gradle; a per-project
+# cache volume would be the stronger isolation.)
+rm -rf "${GRADLE_USER_HOME:-/cache/gradle}/init.d" "${GRADLE_USER_HOME:-/cache/gradle}/gradle.properties" 2>/dev/null || true
+
+# Keep the Expo token out of the environment of the dependency install: every npm
+# lifecycle script (the project's own and all its dependencies') could read it. It is put
+# back, only for the engines that use it, right before the engine runs.
+EBL_HELD_EXPO_TOKEN="${EXPO_TOKEN:-}"
+unset EXPO_TOKEN
+
 phase install "Installing dependencies"
 if [ -f package-lock.json ]; then
   # Deliberately `if CMD; then :; else ...; fi` rather than `if ! CMD; then` — under
@@ -301,6 +316,10 @@ progress 100
 # token being set is no longer a reliable signal that *this* project wants EAS;
 # eas.json's presence is a much stronger one. Without it, `eas build --local`
 # would just fail anyway (no profile to build).
+if [ -n "${EBL_HELD_EXPO_TOKEN:-}" ]; then
+  EXPO_TOKEN="${EBL_HELD_EXPO_TOKEN}"   # shell variable only; exported below for eas alone
+fi
+unset EBL_HELD_EXPO_TOKEN
 RESOLVED_ENGINE="${ENGINE}"
 if [ "${RESOLVED_ENGINE}" = "auto" ]; then
   if [ -n "${EXPO_TOKEN:-}" ] && [ -f "${APP_DIR}/eas.json" ]; then

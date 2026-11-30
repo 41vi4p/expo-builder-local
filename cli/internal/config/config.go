@@ -238,6 +238,9 @@ func Save(cfg *Config) error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
+	// MkdirAll leaves an existing directory's mode alone, so tighten one that an older
+	// version created world-listable. Best effort (a no-op mode on Windows).
+	_ = os.Chmod(dir, 0o700)
 
 	if cfg.MasterKey == "" {
 		generated, err := cryptoutil.GenerateKey()

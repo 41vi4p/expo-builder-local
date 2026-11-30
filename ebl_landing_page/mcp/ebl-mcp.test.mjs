@@ -97,6 +97,7 @@ test("input validation: flag injection, enums, release requirements", async () =
   assert.match((await s.call("ebl_build_start", { path: "--evil" })).text, /must not start with/);
   assert.match((await s.call("ebl_build_start", { path: "/x", artifact: "exe" })).text, /must be one of/);
   assert.match((await s.call("ebl_build_start", { path: "/x", release: true })).text, /requires both/);
+  assert.match((await s.call("ebl_build_start", { path: "/x", release: true, keystore: "/home/u/.ssh/id_ed25519", key_alias: "a" })).text, /must be a \.jks/);
   assert.match((await s.call("ebl_clean", { remove_dangling: true })).text, /requires all/);
   assert.equal((await s.call("ebl_build_status", { job_id: "zzz" })).isError, true);
   const c = await s.call("ebl_clean", { all: true, remove_dangling: true });

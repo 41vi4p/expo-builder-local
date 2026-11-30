@@ -3,6 +3,50 @@
 Version history for the orchestrator + GUI (versioned together - see
 [../CLAUDE.md](../CLAUDE.md#-version-management)). Most recent first.
 
+## v0.34.0 - Security: fixes for the 20 findings of the Claude Security scan
+
+**Date:** 2026-11-30
+**Type:** Security
+
+Orchestrator:
+- **Wildcard CORS and DNS rebinding** (F1, F2, F3, F6, F8, F13): CORS now defaults to the GUI's own
+  origin (`http://localhost:<WEB_PORT>`, `127.0.0.1`), not `*`; `ebl start`, `docker-compose.yml`
+  and `.env.example` no longer set `*`. New request guard (`util/requestGuard.ts`) refuses a foreign
+  `Host` header (ALLOWED_HOSTS, default loopback names) and any foreign browser `Origin`, which also
+  stops CORS-"simple" cross-site requests (multipart POST) and WebSocket upgrades. The default bind is
+  127.0.0.1 outside the containers (`HOST=0.0.0.0` is set explicitly there). The never-read
+  `ALLOW_INSECURE_NO_AUTH` flag is removed.
+- **Crashes** (F11, F12): the `/ws` upgrade handler survives a malformed request target, socket and
+  WebSocket errors have listeners, incoming frames are capped at 1 KiB, and builds left active by a
+  crash are marked failed at startup so they no longer block their project.
+- **Keystore upload DoS** (F13, F17): 1 MiB limit, one file, at most 50 keystores, keystore file types only.
+- **Expo token exposure** (F4): the token is only resolved and injected when the engine uses it (EAS, or
+  auto with an eas.json); Gradle builds never receive one.
+
+CLI:
+- **Expo token** (F5, F7): resolved only for engines that need it; `.ebl-token` must be a small regular
+  file (a symlink to e.g. an SSH key is refused).
+- **Terminal escapes** (F14, F16): new `internal/termsafe` strips control sequences from everything the
+  build container reports (@@ERROR/@@ENGINE/@@PHASE/@@BUILD_NUMBER, artifact path) and from raw log lines
+  (SGR colours kept), and from `--tui` menu entries; eas.json profile names with control characters
+  are ignored.
+- **Secrets on the command line** (F15): `--store-password`, `--key-password`, `--expo-token` still work
+  but now warn and point at the environment variables.
+- **Artifact oracle** (F18): the reported artifact must resolve inside `<project>/ebl_builds`.
+- **Config dir mode** (F19): the update-check cache creates the config dir 0700 (file 0600), and
+  `config.Save` tightens an existing one.
+- **Keystore mounts** (F10): only a small regular file with a keystore extension is bind mounted.
+
+Other: runner entrypoint clears `init.d`/`gradle.properties` from the shared Gradle cache before each
+build and keeps `EXPO_TOKEN` out of `npm ci`/`npm install` (F9, partial: a per-project cache volume is
+the stronger fix); the local MCP server only accepts keystore-type files (F10).
+
+**Not fixed:** F20 (Windows named pipe server identity check, needs real Windows to verify); there is
+still no login on the orchestrator, so a local program running as you can call it; the legacy
+`cli-cpp-legacy/` tree (dead code, the scan suggests deleting it) was left alone.
+
+**Files modified:** `orchestrator/src/{server,config}.ts`, `orchestrator/src/util/requestGuard.ts`, `orchestrator/src/routes/keystores.ts`, `orchestrator/src/store/db.ts`, `orchestrator/src/build/manager.ts`, `orchestrator/src/docker/runner.ts`, `cli/internal/{termsafe,commands,detect,tuimenu,updatecheck,config}`, `cli/internal/commands/start.go`, `docker/runner/build-entrypoint.sh`, `docker-compose.yml`, `.env.example`, `ebl_landing_page/public/ebl-mcp.mjs`, `ebl_landing_page/app/docs/page.tsx`
+
 ## v0.33.0 - Hosted MCP endpoint: add one URL to a coding agent, nothing to download
 
 **Date:** 2026-11-30
