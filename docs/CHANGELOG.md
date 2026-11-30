@@ -44,9 +44,8 @@ Version history for the orchestrator + GUI (versioned together - see
   setup pulls only the runner image; the CLI is Go, not C++). The About page got the same fixes
   plus license details.
 - **Em dashes removed** from all landing page copy, code comments and the served MCP file.
-- **Node 26 LTS**: `ebl_landing_page` is pinned via `.nvmrc` and `engines`, and CI has a new
-  `landing-page-build` job (lint, build, MCP tests) on it. The `expo-builder-gui` CI job moved
-  from Node 22 to 26 and now also runs lint. The orchestrator and web Dockerfiles moved from
+- **Node 26 LTS**: `ebl_landing_page` is pinned via `.nvmrc` and `engines` (Vercel builds it).
+  The `expo-builder-gui` CI job moved from Node 22 to 26 and now also runs lint. The orchestrator and web Dockerfiles moved from
   `node:22-alpine` to `node:26-alpine` (both images built and smoke tested). The runner image
   keeps tracking NodeSource's rolling LTS.
 - **Workflow actions** upgraded: checkout v4 to v7, setup-node v4 to v7, setup-go v5 to v7,

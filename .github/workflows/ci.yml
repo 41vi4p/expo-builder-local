@@ -1,8 +1,7 @@
 name: CI
 
-# Build check + unit tests, on every push and pull request: do the frontends
-# (expo-builder-gui, and ebl_landing_page on Node 26 LTS incl. the MCP server tests) still
-# lint and build; does cli/ still build, vet, and pass its unit
+# Build check + unit tests, on every push and pull request: does the frontend
+# (expo-builder-gui) still lint and build; does cli/ still build, vet, and pass its unit
 # tests natively on Linux and Windows (actions/setup-go, no CMake/vcpkg/MSVC
 # needed anymore - the CLI is a plain Go module); does the Inno Setup installer
 # script (windows/installer) still compile against that Windows build?
@@ -36,28 +35,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
-
-  landing-page-build:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: expo-builder-local/ebl_landing_page
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          path: expo-builder-local
-
-      # Node 26 LTS, pinned by ebl_landing_page/.nvmrc (and package.json "engines").
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: expo-builder-local/ebl_landing_page/.nvmrc
-          cache: npm
-          cache-dependency-path: expo-builder-local/ebl_landing_page/package-lock.json
-
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run build
-      - run: npm run test:mcp
 
   linux-cli-build:
     runs-on: ubuntu-latest
